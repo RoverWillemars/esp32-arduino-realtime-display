@@ -1,0 +1,8 @@
+# Wi-Fi details
+secrets.h
+
+# Build output (compiled firmware contains the Wi-Fi details)
+.pio/
+
+# Editor settings
+.vscode/
