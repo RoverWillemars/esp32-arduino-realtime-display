@@ -15,3 +15,11 @@ const uint32_t PING_INTERVAL_MS = 2000;
 // Status is repeated in case the Arduino restarted without being noticed.
 const uint32_t STATUS_INTERVAL_MS = 10000;
 const size_t KEY_QUEUE_LENGTH = 16;
+
+const uint16_t WEB_PORT = 80;
+// How often pages are told whether the Arduino is online.
+const uint32_t PAGE_STATUS_INTERVAL_MS = 2000;
+// Finds phones that left without closing the page.
+const uint16_t PAGE_KEEP_ALIVE_S = 5;
+// Start the Wi-Fi connection again if it stays down this long.
+const uint32_t WIFI_RETRY_MS = 20000;

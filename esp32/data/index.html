@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Key display</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>Key display</h1>
+    <div class="statuses" role="status">
+      <p id="esp32" class="status">ESP32 <strong>connecting</strong></p>
+      <p id="arduino" class="status">Arduino <strong>unknown</strong></p>
+    </div>
+    <div id="keys" class="keys"></div>
+    <h2>Recent keys</h2>
+    <ol id="recent" class="recent" aria-live="polite"></ol>
+    <p class="legend">… sending &nbsp; ✓ received by the Arduino &nbsp; ✗ not received</p>
+    <p class="note">This page has no login. Do not type passwords or private text.</p>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
