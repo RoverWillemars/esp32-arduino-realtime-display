@@ -4,12 +4,25 @@ Press a key on a web page and see it on a small TFT screen.
 
     Browser <-- WebSocket --> ESP32 <-- serial 9600 --> Arduino Uno --> TFT screen
 
-- The **ESP32** handles the connection: Wi-Fi, the web page and passing messages on.
-- The **Arduino** decides what each key does and draws the screen.
+## How it works
 
-The screen shows the link status, the Wi-Fi address, the number of open pages, the last
-key and the 12 most recent keys. The web page marks a key as received only after the
-Arduino has confirmed it.
+1. You press a key on the web page, on a phone or a computer.
+2. The page sends it over Wi-Fi to the **ESP32**, a small board with built-in Wi-Fi.
+3. The ESP32 passes it through a wire to the **Arduino**.
+4. The Arduino confirms the key, decides what it does and draws it on the screen.
+5. The confirmation travels back, and the page puts a `✓` next to the key.
+
+**Why two boards?** Each has one job. The ESP32 only handles the connection, and the
+Arduino makes all the decisions. A new key action therefore needs a change on the Arduino
+only.
+
+**What if something goes wrong?** The boards check every 2 seconds that they can still
+reach each other. If a message gets lost, the ESP32 sends it again. Every key has a
+number, so the Arduino can tell a repeat from a new key press and does not show it twice.
+If the connection drops, the screen and the page say so and reconnect by themselves.
+
+**What is on the screen?** The link status, the Wi-Fi address, the number of open pages,
+the last key in large text and the 12 most recent keys.
 
 ## Parts
 
@@ -19,12 +32,13 @@ Arduino has confirmed it.
 - 6 x 1k and 6 x 2k resistors
 - Breadboard, jumper wires and two USB data cables
 
-## Wiring
+## Circuit diagrams
 
 Unplug both boards before changing any wire.
 
-The Uno sends 5V signals, but the screen and the ESP32 use 3.3V. Every signal from the
-Uno goes through a resistor divider:
+The Uno sends 5V signals, but the screen and the ESP32 are made for 3.3V. Two resistors
+on each of those signals lower the voltage to a safe level. This is called a voltage
+divider:
 
     Uno pin --- 1k ---+--- screen or ESP32 pin
                       |
@@ -32,35 +46,44 @@ Uno goes through a resistor divider:
                       |
                      GND
 
-### Screen to Uno
+    5V x 2k / (1k + 2k) = about 3.3V
 
-| Screen | Uno | Divider |
-|---|---|---|
-| VCC | 5V | No |
-| GND | GND | No |
-| CS | D10 | Yes |
-| RESET | D8 | Yes |
-| DC | D9 | Yes |
-| SDI (MOSI) | D11 | Yes |
-| SCK | D13 | Yes |
-| LED | 3.3V | No |
+### 1. Screen to Uno
+
+Five signals control the screen, so there are five dividers. Power, ground and the
+backlight (`LED`) connect directly.
+
+![Circuit and breadboard diagram: Arduino Uno to the TFT screen](docs/wiring-screen.svg)
+
+| Screen | Uno | Divider | Purpose |
+|---|---|---|---|
+| VCC | 5V | No | Power |
+| GND | GND | No | Ground |
+| CS | D10 | Yes | Selects the screen |
+| RESET | D8 | Yes | Restarts the screen |
+| DC | D9 | Yes | Marks data as a command or as pixels |
+| SDI (MOSI) | D11 | Yes | Data |
+| SCK | D13 | Yes | Clock that times the data |
+| LED | 3.3V | No | Backlight |
 
 Leave SDO (MISO) and the touch pins (`T_...`) unconnected. Check that your screen module
 accepts 5V on VCC.
 
-![Screen wiring](docs/wiring-screen.svg)
+### 2. Uno to ESP32
 
-### Uno to ESP32
+Each board has one wire to send and one to receive. Only the wire from the Uno needs a
+divider, because the ESP32 already sends 3.3V. The shared ground gives both boards the
+same zero point.
 
-| Uno | ESP32 | Divider |
-|---|---|---|
-| D2 | GPIO 17 (TX2) | No |
-| D3 | GPIO 16 (RX2) | Yes |
-| GND | GND | No |
+![Circuit and breadboard diagram: Arduino Uno to the ESP32](docs/wiring-esp32.svg)
+
+| Uno | ESP32 | Divider | Purpose |
+|---|---|---|---|
+| D3 | GPIO 16 (RX2) | Yes | Uno to ESP32 |
+| D2 | GPIO 17 (TX2) | No | ESP32 to Uno |
+| GND | GND | No | Shared ground |
 
 Power each board from its own USB cable. Do not join their 5V or 3.3V pins.
-
-![ESP32 wiring](docs/wiring-esp32.svg)
 
 ## Setup
 

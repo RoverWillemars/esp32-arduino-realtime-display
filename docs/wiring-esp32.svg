@@ -40,7 +40,7 @@
 <line x1="556" y1="392" x2="584" y2="392" stroke="#222" stroke-width="3" stroke-linecap="round"/>
 <line x1="561" y1="398" x2="579" y2="398" stroke="#222" stroke-width="3" stroke-linecap="round"/>
 <line x1="566" y1="404" x2="574" y2="404" stroke="#222" stroke-width="3" stroke-linecap="round"/>
-<text x="596" y="410" font-size="14" text-anchor="start" fill="#1f2933" font-weight="normal">GND = the same breadboard – rail as the screen</text>
+<text x="596" y="410" font-size="14" text-anchor="start" fill="#1f2933" font-weight="normal">GND = same – rail as the screen</text>
 <text x="40" y="470" font-size="16" text-anchor="start" fill="#c62828" font-weight="bold">Do not connect 5V, VIN or 3.3V between the boards. Each board keeps its own USB cable.</text>
 <text x="40" y="530" font-size="21" text-anchor="start" fill="#1f2933" font-weight="bold">2. Breadboard: the one new resistor pair</text>
 <rect x="60" y="580" width="540" height="250" rx="10" fill="#fafafa" stroke="#9ca3af" stroke-width="2"/>
