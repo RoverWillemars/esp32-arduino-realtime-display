@@ -10,7 +10,7 @@ const uint8_t PIN_TFT_RST = 8;
 const uint32_t TFT_SPI_HZ = 4000000;
 
 // Link. 1 = type messages in the USB serial monitor, 0 = ESP32 on D2/D3.
-#define LINK_USE_USB 1
+#define LINK_USE_USB 0
 const uint8_t PIN_LINK_RX = 2;
 const uint8_t PIN_LINK_TX = 3;
 const uint32_t LINK_BAUD = 9600;
