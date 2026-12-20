@@ -8,7 +8,9 @@
 namespace {
 Adafruit_ILI9341 tft(PIN_TFT_CS, PIN_TFT_DC, PIN_TFT_RST);
 
-const uint16_t BACKGROUND = ILI9341_BLACK;
+// Dark colours, so that the text stays readable.
+const uint16_t BACKGROUNDS[] = {ILI9341_BLACK, ILI9341_NAVY, ILI9341_PURPLE, ILI9341_DARKCYAN};
+const uint8_t BACKGROUND_COUNT = sizeof(BACKGROUNDS) / sizeof(BACKGROUNDS[0]);
 const uint16_t LABEL = ILI9341_LIGHTGREY;
 const uint16_t TEXT = ILI9341_WHITE;
 const uint16_t KEY = ILI9341_YELLOW;
@@ -32,12 +34,15 @@ const uint8_t ADDRESS_LENGTH = 15;
 char history[HISTORY_LENGTH + 1];
 char shownAddress[ADDRESS_LENGTH + 1];
 uint16_t shownPages = 0;
+bool shownConnected = false;
+char shownKey = ' ';
+uint8_t background = 0;
 
 // Text is drawn with its background, so it replaces what was there.
 void startText(int16_t x, int16_t y, uint8_t size, uint16_t colour) {
   tft.setCursor(x, y);
   tft.setTextSize(size);
-  tft.setTextColor(colour, BACKGROUND);
+  tft.setTextColor(colour, BACKGROUNDS[background]);
 }
 
 // Prints text and fills the rest of its width with spaces.
@@ -58,14 +63,27 @@ void drawPages() {
   startText(PAGES_X, PAGES_Y, 2, TEXT);
   printPadded(text, 5);
 }
-}  // namespace
+void drawStatus() {
+  uint16_t colour = shownConnected ? ILI9341_DARKGREEN : ILI9341_MAROON;
+  tft.fillRect(0, 0, tft.width(), STATUS_HEIGHT, colour);
+  tft.setCursor(MARGIN, 9);
+  tft.setTextSize(2);
+  tft.setTextColor(ILI9341_WHITE);
+  tft.print(shownConnected ? F("Connected") : F("Disconnected"));
+}
 
-void Display::begin() {
-  memset(history, ' ', HISTORY_LENGTH);
-  tft.begin(TFT_SPI_HZ);
-  tft.setRotation(0);
-  tft.setTextWrap(false);
-  tft.fillScreen(BACKGROUND);
+void drawKey() {
+  startText(KEY_X, KEY_Y, KEY_SIZE, KEY);
+  tft.print(shownKey);
+}
+
+void drawHistory() {
+  startText(MARGIN, HISTORY_Y, 3, TEXT);
+  tft.print(history);
+}
+
+void drawEverything() {
+  tft.fillScreen(BACKGROUNDS[background]);
 
   startText(MARGIN, ADDRESS_Y, 2, LABEL);
   tft.print(F("IP"));
@@ -74,18 +92,25 @@ void Display::begin() {
   startText(MARGIN, HISTORY_LABEL_Y, 1, LABEL);
   tft.print(F("Recent keys (newest first)"));
 
-  setConnected(false);
+  drawStatus();
   drawAddress();
   drawPages();
+  if (shownKey != ' ') drawKey();
+  drawHistory();
+}
+}  // namespace
+
+void Display::begin() {
+  memset(history, ' ', HISTORY_LENGTH);
+  tft.begin(TFT_SPI_HZ);
+  tft.setRotation(0);
+  tft.setTextWrap(false);
+  drawEverything();
 }
 
 void Display::setConnected(bool connected) {
-  uint16_t colour = connected ? ILI9341_DARKGREEN : ILI9341_MAROON;
-  tft.fillRect(0, 0, tft.width(), STATUS_HEIGHT, colour);
-  tft.setCursor(MARGIN, 9);
-  tft.setTextSize(2);
-  tft.setTextColor(ILI9341_WHITE);
-  tft.print(connected ? F("Connected") : F("Disconnected"));
+  shownConnected = connected;
+  drawStatus();
 }
 
 void Display::setAddress(const char *address) {
@@ -101,13 +126,17 @@ void Display::setPages(uint16_t count) {
 }
 
 void Display::showKey(char key) {
-  startText(KEY_X, KEY_Y, KEY_SIZE, KEY);
-  tft.print(key);
+  shownKey = key;
+  drawKey();
 }
 
 void Display::addToHistory(char key) {
   memmove(history + 1, history, HISTORY_LENGTH - 1);
   history[0] = key;
-  startText(MARGIN, HISTORY_Y, 3, TEXT);
-  tft.print(history);
+  drawHistory();
+}
+
+void Display::nextBackground() {
+  background = (background + 1) % BACKGROUND_COUNT;
+  drawEverything();
 }

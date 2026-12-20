@@ -18,9 +18,16 @@ void showKey(char key) {
   Display::addToHistory(key);
 }
 
+// Shows the key as usual, then changes the background colour.
+void changeBackground(char key) {
+  showKey(key);
+  Display::nextBackground();
+}
+
 // To add an action: write a handler above, then add a line here.
 // The last line marks the end of the table.
 const Action ACTIONS[] = {
+    {'C', changeBackground},
     {'\0', nullptr},
 };
 }  // namespace
