@@ -1,20 +1,32 @@
-// Board test: blinks the built-in LED and prints a line every second.
+// Screen test: red, green, blue, then a text page, repeating.
 #include <Arduino.h>
 
-const unsigned long INTERVAL_MS = 1000;
-unsigned long lastTick = 0;
-bool ledOn = false;
+#include "Display.h"
+
+const unsigned long STEP_MS = 3000;
+unsigned long lastStep = 0;
+uint8_t step = 0;
+
+void showStep() {
+  unsigned long start = millis();
+  Display::showTest(step);
+  Serial.print(F("Test step "));
+  Serial.print(step);
+  Serial.print(F(" drawn in ms: "));
+  Serial.println(millis() - start);
+}
 
 void setup() {
-  pinMode(LED_BUILTIN, OUTPUT);
   Serial.begin(9600);
+  Display::begin();
+  showStep();
+  lastStep = millis();
 }
 
 void loop() {
-  if (millis() - lastTick >= INTERVAL_MS) {
-    lastTick += INTERVAL_MS;
-    ledOn = !ledOn;
-    digitalWrite(LED_BUILTIN, ledOn ? HIGH : LOW);
-    Serial.println(F("Hello from the Arduino Uno"));
+  if (millis() - lastStep >= STEP_MS) {
+    step = (step + 1) % Display::TEST_STEPS;
+    showStep();
+    lastStep = millis();
   }
 }
