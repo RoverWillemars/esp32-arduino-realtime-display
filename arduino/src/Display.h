@@ -1,11 +1,14 @@
 // The only module that touches the screen library.
+// Each function redraws only its own part of the screen.
 #pragma once
 #include <Arduino.h>
 
 namespace Display {
-const uint8_t TEST_STEPS = 4;
-
 void begin();
-// Draws one step of the colour and text test (0 to TEST_STEPS - 1).
-void showTest(uint8_t step);
+void setConnected(bool connected);
+// Wi-Fi address as text. Empty means Wi-Fi is down.
+void setAddress(const char *address);
+void setPages(uint16_t count);
+void showKey(char key);
+void addToHistory(char key);
 }
